@@ -6,14 +6,12 @@ import {
   FETCH_ALL_FORM_DETAILS_URL,
   FETCH_ALL_OBSERVATIONS_IN_ENCOUNTER_URL,
   FORM_BASE_URL,
-  PROVIDER_URL,
-  GLOBAL_PROPERTY_URL,
   SEARCH_CONCEPT_URL,
   SEARCH_DRUG_URL,
-  USER_URL,
   DAEMON_USER,
   HOME_CONFIG_URL,
 } from "../constants";
+import { getAppSetting } from "./AppSettingUtils";
 import { FormattedMessage } from "react-intl";
 export const getPatientDashboardUrl = (patientUuid) =>
   `/bahmni/clinical/#/default/patient/${patientUuid}/dashboard?currentTab=DASHBOARD_TAB_GENERAL_KEY`;
@@ -173,20 +171,14 @@ export const getFormDraftFeatureEnabled = async () => {
 
 export const getShiftDetailsFromGlobalProperty = async () => {
   try {
-    const response = await axios.get(GLOBAL_PROPERTY_URL, {
-      params: { property: "ipd.shiftDetails" },
-      withCredentials: true,
-      headers: { Accept: "text/plain" },
-    });
-    if (response.status !== 200) throw new Error(response.statusText);
-    const shiftDetails = response.data;
+    const shiftDetails = await getAppSetting("ipd.shiftDetails", "ipd");
     if (shiftDetails && Object.keys(shiftDetails).length > 0) {
       return shiftDetails;
     }
   } catch (error) {
     console.warn(
-      "Failed to fetch shift details from Global Property 'ipd.shiftDetails'. " +
-        "Using default fallback timings. Please configure the Global Property for your region. Error:",
+      "Failed to fetch shift details from app setting 'ipd.shiftDetails'. " +
+        "Using default fallback timings. Please configure the setting for your region. Error:",
       error.message
     );
   }
