@@ -24,7 +24,6 @@ const DrugChartSlider = (props) => {
   const { config, provider, privileges } = useContext(IPDContext) || {};
   const { setSliderContentModified } = useContext(SliderContext) || {};
   const { drugChartNoteAmendment = {} } = config || {};
-  const enableIpdFhirMigration = config?.config?.enableIpdFhirMigration ?? false;
   const amendmentReasonConceptSetUuid =
     drugChartNoteAmendment.amendmentReasonConceptSetUuid;
 
@@ -85,10 +84,7 @@ const DrugChartSlider = (props) => {
         amendedByUuid: provider?.uuid,
       };
       try {
-        await saveMedicationAmendmentNote(
-          amendmentData,
-          enableIpdFhirMigration
-        );
+        await saveMedicationAmendmentNote(amendmentData);
         setIsSaveDisabled(false);
         hostApi.onModalSave?.();
       } catch (error) {
@@ -103,10 +99,7 @@ const DrugChartSlider = (props) => {
         acknowledgedByUuid: provider?.uuid,
       };
       try {
-        await saveMedicationAcknowledgementNote(
-          acknowledgementData,
-          enableIpdFhirMigration
-        );
+        await saveMedicationAcknowledgementNote(acknowledgementData);
         setIsSaveDisabled(false);
         hostApi.onModalSave?.();
       } catch (error) {
